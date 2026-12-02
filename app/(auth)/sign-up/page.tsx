@@ -3,7 +3,6 @@ import React, { useState } from 'react'
 import { signUp } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Router } from 'next/router'
 import { useRouter } from 'next/navigation'
 
 
@@ -12,6 +11,7 @@ export default function SignUpPage() {
     const [name, setName] = useState('')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
+    const [role, setRole] = useState<'seeker' | 'recruiter' | 'admin'>('seeker')
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
     const router = useRouter()
@@ -27,13 +27,14 @@ export default function SignUpPage() {
             email,
             password,
             callbackURL: "/",
-        });
+            role,
+        } as Parameters<typeof signUp.email>[0]);
 
         if (error) {
             throw new Error(error.message);
         }
          router.push("/");
-         
+
         } catch (error) {
             console.error(error);
         } finally {
@@ -119,6 +120,28 @@ export default function SignUpPage() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                         />
+                    </div>
+
+                    <div className="space-y-2">
+                        <label
+                            htmlFor="role"
+                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                        >
+                            I am a
+                        </label>
+                        <select
+                            id="role"
+                            name='role'
+                            disabled={loading}
+                            required
+                            value={role}
+                            onChange={(e) => setRole(e.target.value as 'seeker' | 'recruiter' | 'admin')}
+                            className="h-8 w-full min-w-0 rounded-lg border border-input bg-black text-shadow-white px-2.5 py-1 text-base transition-colors outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 md:text-sm"
+                        >
+                            <option value="seeker">Job Seeker</option>
+                            <option value="recruiter">Recruiter</option>
+                            <option value="admin">Admin</option>
+                        </select>
                     </div>
 
                     <Button type="submit" disabled={loading} className="w-full">
